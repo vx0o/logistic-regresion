@@ -1,61 +1,75 @@
-import math as m
-
-#data set
-x = [1, 2, 3, 4, 5, 6]
-y = [ 0, 0, 0 , 1, 1, 1]
+"""Educational, single-feature binary logistic regression using only Python."""
+import math
 
 
+def sigmoid(z):
+    """Numerically stable sigmoid."""
+    if z >= 0:
+        return 1 / (1 + math.exp(-z))
+    exp_z = math.exp(z)
+    return exp_z / (1 + exp_z)
 
-w = 0.0 # weight
-b = 0.0 #bias 
-learning_rte = 0.1
-epochs = 1000
 
-# sigmoid function
+def predict_probability(value, weight, bias):
+    return sigmoid(weight * value + bias)
 
-def sigmoid(z): #z is the linear combination of inputs and weights plus bias
-    return 1 / (1 + m.exp(-z)) 
-#sigmoid function maps any real-valued number into the (0, 1) interval
-# making it suitable for binary classification problems like logistic regression.
 
-#training loop
-for epoch in range(epochs):
-    dw = 0 
-    db = 0
-    n = len(x) # number of training examples
-    
-    for _ in range(n):
-        
-        #forward pass 
-        z = w * x[_] + b
-        y_pred = sigmoid(z) #turns the linear output into probaility
-        
-        #gradients 
-        #the gradients measure how wrong the model is and in which direction the parameters should 
-        #move to reduce the error.
-        dw += (y_pred - y[_]) * x[_] # the error term (y_pred - y[_]) is multiplied by the input x[_]
-        #to calculate the contribution of that input to the gradient of the weight
-        
-        
-        db += (y_pred - y[_]) # the error term (y_pred - y[_]) 
-        #the error term (y_pred - y[_]) is used directly to calculate the gradient of the bias,
-        # as the bias does not depend on any input features.
-        
-    #avergage gradients
-    dw /= n
-    db /= n
-    
-    
-    #update weights and bias, gradient descent step
-    w -= learning_rte * dw
-    b -= learning_rte * db
-    
-print(f"Trained weight: {w}, bias: {b}")
+def predict(value, weight, bias, threshold=0.5):
+    return int(predict_probability(value, weight, bias) >= threshold)
 
-for x in x:
-    prob = sigmoid(w * x + b)
-    print(f"Input: {x}, Predicted Probability: {prob:.4f}")
-    
-    prediction = 1 if prob >= 0.5 else 0
-    print(f"Hours studies: {x}, Predicted Probability of passning: {prob:.4f}, Predicted Class: {prediction}")
-    
+
+def binary_cross_entropy(features, labels, weight, bias):
+    """Mean log loss, computed from logits for numerical stability."""
+    total = 0.0
+    for value, label in zip(features, labels):
+        z = weight * value + bias
+        # Equivalent to -y*log(p) - (1-y)*log(1-p).
+        total += max(z, 0.0) - label * z + math.log1p(math.exp(-abs(z)))
+    return total / len(features)
+
+
+def fit(features, labels, learning_rate=0.1, epochs=1000):
+    """Fit a single weight and bias with batch gradient descent.
+
+    Return (weight, bias, losses), where losses contains the initial loss
+    and one loss per completed epoch.
+    """
+    if not features or len(features) != len(labels):
+        raise ValueError("Features and labels must have the same non-zero length.")
+    if any(label not in (0, 1) for label in labels):
+        raise ValueError("Labels must be binary (0 or 1).")
+    if learning_rate <= 0 or epochs < 1:
+        raise ValueError("Learning rate and epoch count must be positive.")
+
+    weight = bias = 0.0
+    losses = [binary_cross_entropy(features, labels, weight, bias)]
+    n = len(features)
+    for _ in range(epochs):
+        dw = db = 0.0
+        for value, label in zip(features, labels):
+            error = predict_probability(value, weight, bias) - label
+            dw += error * value
+            db += error
+
+        weight -= learning_rate * dw / n
+        bias -= learning_rate * db / n
+        losses.append(binary_cross_entropy(features, labels, weight, bias))
+    return weight, bias, losses
+
+
+def main():
+    # Illustrative fictional study-hour observations, not real student data.
+    features = [1, 2, 3, 4, 5, 6]
+    labels = [0, 0, 0, 1, 1, 1]
+    weight, bias, losses = fit(features, labels)
+    print(f"Trained weight: {weight:.4f}, bias: {bias:.4f}")
+    print(f"Training loss: {losses[0]:.4f} -> {losses[-1]:.4f}")
+    print("Training examples (not an independent evaluation):")
+    for value, label in zip(features, labels):
+        prob = predict_probability(value, weight, bias)
+        prediction = predict(value, weight, bias)
+        print(f"Hours: {value}, label: {label}, probability: {prob:.4f}, predicted: {prediction}")
+
+
+if __name__ == "__main__":
+    main()
