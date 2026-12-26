@@ -1,4 +1,4 @@
-# What is logistic rgression
+# What is logistic regression
 Logistic regression is a binary classification algorithm,
 meaning it tries to answer a yes or no type of question.
 
@@ -10,7 +10,7 @@ The parameters : weight and bias
 weight --> w = 0.0
 bias --> b = 0.0
 
-The weight controls how strongly the input affect the prediction
+The weight controls how strongly the input affects the prediction
 - if w is positive, bigger x gives a bigger output
 - if w is negative, bigger x gives a smaller output
 
@@ -23,32 +23,31 @@ It acts as an offset
 ## Learning Rate
 learning rate = 0.1
  
-This control how big each update is.
+This controls how big each update is.
 - too big -->  model may overshoot and become unstable
 - too small - model learns very slowly
 
-Th learning rate is basically how aggressively we change the weight and bias each step
+The learning rate is basically how aggressively we change the weight and bias each step
 
 ## Epochs 
 epochs = 1000
 An epoch means one full pass through the entire dataset
 
 In this example I have 6 training examples.
-So in 1 epoch the models looks at the 6 examples all at once during that epoch
+So in 1 epoch the model looks at the 6 examples all at once during that epoch
 
 If a model trains for 1000 epochs, it repeats that full process 1000 times
-The reason for that is that the model doesn't magically know the right weight bias at the start. It improves with every iteration
+The reason for that is that the model doesn't magically know the right weight bias at the start. It can improve as training continues, although loss need not decrease every epoch for every learning rate.
 
 So:
 - 1 epoch = one full training cycle over the data
 - More epochs = chances to improve the parameters
 
 ## Sigmoid Function 
-def sigmoid(z):
-return 1/(1 + m.exp(-z))
+The mathematical form is `1 / (1 + exp(-z))`. The implementation uses an equivalent stable formula for negative values of z.
 
 Before the function is called, the model computes the linear equation.
-z can be any real number, but for binary classification we want a probability between 1 and 0.
+z can be any real number, but for binary classification we want a probability between 0 and 1.
 
 That's why we apply the sigmoid function. It squashes the numbers into the range of 0 and 1
 - If z is really negative the probability is near 0
@@ -103,8 +102,8 @@ It helps the model understand which way to move
 ## Step 5
 Gradient for the weight.
 ``` dw += (y_pred - y[i]) * x[i] ```
-dw --> tells us how mch the weight should change
-We multiply it by x[i] because the weight affect the prediction through the inout
+dw --> tells us how much the weight should change
+We multiply it by x[i] because the weight affects the prediction through the input
 A larger input contributes more strongly to the weight's effect
 
 So it's basically telling the model : 
@@ -139,17 +138,15 @@ We want to reduce the error so we move to the opposite direction.
 Why average the gradients?
 dw /= n
 db /= n
-You sum the gradient contributin from all training examples, the divide by n.
+You sum the gradient contributions from all training examples, the divide by n.
 That gives the average gradient.
 We do that because otherwise the update size would depend heavily on how many data point you have. 
-Averaging makes training more stable and consistent.
+Averaging makes training less sensitive to the number of observations.
 
 
-Final prediction stage:
-After training , you print the learned parameters.
+## Final prediction stage
+After training, print the learned parameters and compute probabilities and predicted classes using the model functions. In the toy demonstration the displayed points are the same ones used to fit the model, not an independent test set.
 
-Then you move to testing: 
-``` for x in x: 
-prob = sigmoid(w * x +b)
-prediction = 1 if prob >= 0.5 else 0```
+## Binary cross-entropy
+The mean binary cross-entropy loss measures how well the predicted probabilities match the binary labels. Its gradient with respect to each logit is the predicted probability minus the corresponding label. The revised code records loss before training and after every epoch, to check whether the optimisation is working on this fictional dataset.
 
