@@ -1,37 +1,41 @@
-# Logistic Regression
+# Logistic Regression from Scratch
 
-This project implements logistic regression in python without using any additional libraries (yet)
+An educational implementation of single-feature binary logistic regression in Python, using only the standard library. The aim is to understand sigmoid activation, binary cross-entropy (log loss), and batch gradient descent without relying on machine learning libraries.
 
-The goal is to understand how logstic regression works internally, including gradient descent, sigmoid activation and parameter updates.
+## Model and training
 
-## Model
-The logistic regression model computes
+For an input `x`, the model calculates a logit `z = w * x + b` and a probability `p = 1 / (1 + exp(-z))`. A predicted class is obtained by applying a threshold (0.5 by default).
 
-z = w * x + b
+Training minimises mean binary cross-entropy. Each epoch averages the gradients of the weight and bias over all examples, then updates both parameters in the direction of decreasing loss. The implementation uses numerically stable sigmoid and log-loss formulas.
 
-The output is passed through the sigmoid function:
+## Run
 
-p = 1 / (1 + e^-z)
+Python 3 only; no external packages are required.
 
-This converts the result into a probability between 0 and 1.
+```bash
+python logistic_regression.py
+python -m unittest -v
+```
 
-## Training Process
+Example output for the default toy dataset:
 
-The model is trained using gradient descent.
+```text
+Trained weight: 1.7036, bias: -5.6903
+Training loss: 0.6931 -> 0.1516
+```
 
-Steps:
+The script also displays each training input, its true label, predicted probability and predicted class.
 
-1. Initialize weight and bias
-2. Compute predictions using the sigmoid function
-3. Calculate prediction error
-4. Compute gradients
-5. Update the parameters
+## Limitations
 
-The parameters are updated using:
+The six labelled study-hour observations are fictional examples used to demonstrate the algorithm. The decreasing training loss is evidence that the optimisation works on those examples, not a measurement of real-world performance. Unit tests include functional checks on synthetic inputs, but this is not a validated predictive model.
 
-w = w - learning_rate * dw  
-b = b - learning_rate * db
+## Files
 
-## Purpose
+- `logistic_regression.py`: reusable model functions and demonstration.
+- `test_logistic_regression.py`: unit tests for sigmoid, predictions, training loss and invalid input.
+- `notes.md`: mathematical intuition and learning notes.
 
-This project was created to understand how logistic regression works internally rather than relying on machine learning libraries.
+## Next steps
+
+Try a larger public dataset, separate training and testing data, and compare performance against a standard logistic regression implementation.
